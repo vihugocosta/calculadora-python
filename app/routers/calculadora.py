@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from ..models import OperacaoDoisNumeros, OperacaoRaiz
 import math
 from ..auth import get_usuario_atual
+from ..auth import usuarios
 
 router = APIRouter(prefix="/calc", tags=["Calculadora"])
 

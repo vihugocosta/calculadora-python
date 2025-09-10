@@ -52,3 +52,10 @@ def logar(usuario: UsuarioLogin):
     )
 
     return {"token": access_token, "expires": timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)} 
+
+@router.get("/usuarios")
+def listar_usuarios(usuario=Depends(get_usuario_atual)):
+    lista = []
+    for user in usuarios.find({}, {"_id":0, "password":0}):
+        lista.append(user)
+    return lista
