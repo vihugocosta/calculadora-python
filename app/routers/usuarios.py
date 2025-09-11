@@ -53,9 +53,20 @@ def logar(usuario: UsuarioLogin):
 
     return {"token": access_token, "expires": timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)} 
 
-@router.get("/usuarios")
+# necessário estar logado para ver a lista de usuários (omite password)
+@router.get("/")
 def listar_usuarios(usuario=Depends(get_usuario_atual)):
     lista = []
     for user in usuarios.find({}, {"_id":0, "password":0}):
         lista.append(user)
     return lista
+
+# apagar usuário (não pode apagar a si mesmo)
+@router.delete("/{username}")
+def deletar_usuario(username: str, usuario=Depends(get_usuario_atual)):
+    if username == usuario["username"]:
+        raise HTTPException(status_code=403, detail="Usuário não pode deletar a si mesmo")
+    result = usuarios.delete_one({"username": username})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Usuário não encontrado")
+    return {"mensagem": "Usuário deletado com sucesso"}
