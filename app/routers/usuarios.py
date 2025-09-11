@@ -70,3 +70,34 @@ def deletar_usuario(username: str, usuario=Depends(get_usuario_atual)):
     if result.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Usuário não encontrado")
     return {"mensagem": "Usuário deletado com sucesso"}
+
+# editar usuário (não pode editar o username)
+@router.put("/{username}")
+def editar_usuario(username: str, usuariox: UsuarioCadastro, usuario=Depends(get_usuario_atual)):
+    # não pode alterar o username
+    if usuariox.username != username:
+        raise HTTPException(status_code=400, detail="Não é permitido alterar o username")
+
+    existente = usuarios.find_one({"username": username})
+    if not existente:
+        raise HTTPException(status_code=404, detail="Usuário não encontrado")
+
+    # gerar hash da nova senha
+    hash_senha = gerar_hash(usuariox.password)
+
+    # buscar dados do CEP
+    dadosCep = buscar_cep(usuariox.cep)
+
+    atualizacao = {
+        "password": hash_senha,
+        "cep": usuariox.cep,
+        "numero": usuariox.numero,
+        "complemento": usuariox.complemento,
+        "logradouro": dadosCep.get("logradouro"),
+        "bairro": dadosCep.get("bairro"),
+        "localidade": dadosCep.get("localidade"),
+        "uf": dadosCep.get("uf"),
+    }
+
+    usuarios.update_one({"username": username}, {"$set": atualizacao})
+    return {"mensagem": "Usuário atualizado com sucesso"}
